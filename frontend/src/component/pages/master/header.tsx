@@ -1,45 +1,48 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, User, LogOut } from "lucide-react";
+import { Search, User, LogOut, Menu, X } from "lucide-react";
+import "../../../stylesheets/header.css";
 
-type User = { id: number; name: string; email: string; role: string; token?: string };
+type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  token?: string;
+};
 
 type HeaderProps = {
   user: User | null;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
 };
 
-// Header.tsx
 export default function Header({ user, setUser }: HeaderProps) {
   const [search, setSearch] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false); // <-- toggle menu
   const navigate = useNavigate();
 
-  // Search
-const handleSearch = (e: React.FormEvent) => {
-  e.preventDefault();
-  if (search.trim()) {
-    navigate(`/?q=${encodeURIComponent(search.trim())}`);
-  }
-};
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (search.trim()) {
+      navigate(`/?q=${encodeURIComponent(search.trim())}`);
+    }
+  };
 
-// Header.tsx
-const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const value = e.target.value;
-  setSearch(value);
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearch(value);
+    if (value.trim()) {
+      navigate(`/?q=${encodeURIComponent(value.trim())}`);
+    } else {
+      navigate("/");
+    }
+  };
 
-  if (value.trim()) {
-    navigate(`/?q=${encodeURIComponent(value.trim())}`);
-  } else {
-    navigate("/"); // khi xoá hết chữ -> về trang chủ
-  }
-};
-
-  // Logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setUser(null);
-    navigate("/"); // quay về home sau khi logout
+    navigate("/");
   };
 
   const handleAccountClick = () => {
@@ -51,47 +54,40 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
   };
 
   return (
-    <header className="w-full bg-white shadow-md">
+    <header className="header">
       {/* Top bar */}
-      <div className="w-full flex items-center justify-between px-8 py-3">
-        {/* Logo */}
-        <h1
-          onClick={() => navigate("/")}
-          className="text-blue-600 text-2xl font-bold cursor-pointer"
-        >
+      <div className="header-top">
+        <h1 onClick={() => navigate("/")} className="header-logo">
           MyNews
         </h1>
 
         {/* Search */}
-        <form onSubmit={handleSearch} className="flex items-center w-1/2">
+        <form onSubmit={handleSearch} className="header-search">
           <input
             type="text"
             placeholder="Tìm kiếm..."
             value={search}
             onChange={handleInputChange}
-            className="flex-1 border border-blue-400 rounded-l px-3 py-2 focus:outline-none"
+            className="header-input"
           />
-          <button
-            type="submit"
-            className="bg-blue-500 text-white px-3 py-2 rounded-r hover:bg-blue-600"
-          >
+          <button type="submit" className="header-search-btn">
             <Search size={18} />
           </button>
         </form>
 
-        {/* User section */}
-        <div className="flex items-center gap-4">
+        {/* User section + Mobile Menu Toggle */}
+        <div className="header-user">
           {!user ? (
             <>
               <button
                 onClick={() => navigate("/login")}
-                className="text-blue-600 hover:text-blue-800 font-medium"
+                className="header-auth-btn"
               >
                 Đăng nhập
               </button>
               <button
                 onClick={() => navigate("/register")}
-                className="text-blue-600 hover:text-blue-800 font-medium"
+                className="header-auth-btn"
               >
                 Đăng ký
               </button>
@@ -100,50 +96,49 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             <>
               <button
                 onClick={handleAccountClick}
-                className="text-blue-600 hover:text-blue-800"
+                className="header-account-btn"
               >
                 <User size={28} />
               </button>
-              <button
-                onClick={handleLogout}
-                className="text-red-500 hover:text-red-700"
-              >
+              <button onClick={handleLogout} className="header-logout-btn">
                 <LogOut size={28} />
               </button>
             </>
           )}
+
+          {/* Hamburger nút mobile */}
+          <button
+            className="header-menu-toggle"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
         </div>
       </div>
 
       {/* Menu chuyên mục */}
-      <nav className="w-full bg-blue-500 text-white flex justify-center gap-10 py-2 font-medium">
-        <button className="hover:underline" onClick={() => navigate("/")}>
-          Trang chủ
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Kinh tế")}>
-          Kinh tế
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Văn hoá")}>
-          Văn hóa
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Chính trị")}>
-          Chính trị
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Xã hội")}>
-          Xã hội
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Giáo dục")}>
-          Giáo dục
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Thể thao")}>
-          Thể thao
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Đời sống")}>
-          Đời sống
-        </button>
-        <button className="hover:underline" onClick={() => navigate("/?category=Giải trí")}>
-          Giải trí
-        </button>
+      <nav className={`header-menu ${menuOpen ? "open" : ""}`}>
+        {[
+          "Trang chủ",
+          "Kinh tế",
+          "Văn hoá",
+          "Chính trị",
+          "Xã hội",
+          "Giáo dục",
+          "Thể thao",
+          "Đời sống",
+          "Giải trí",
+        ].map((item) => (
+          <button
+            key={item}
+            className="header-menu-item"
+            onClick={() =>
+              navigate(item === "Trang chủ" ? "/" : `/?category=${item}`)
+            }
+          >
+            {item}
+          </button>
+        ))}
       </nav>
     </header>
   );

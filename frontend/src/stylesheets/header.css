@@ -1,0 +1,150 @@
+.header {
+    width: 100%;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.header-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 2rem;
+}
+
+.header-logo {
+    color: #2563eb;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.header-search {
+    display: flex;
+    align-items: center;
+    width: 50%;
+}
+
+.header-input {
+    flex: 1;
+    border: 1px solid #60a5fa;
+    border-right: none;
+    border-radius: 0.375rem 0 0 0.375rem;
+    padding: 0.5rem 0.75rem;
+    outline: none;
+}
+
+.header-search-btn {
+    background: #3b82f6;
+    color: white;
+    padding: 0.75rem 1.75rem;
+    border-radius: 0 0.375rem 0.375rem 0;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.header-search-btn:hover {
+    background: #2563eb;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-auth-btn,
+.header-account-btn,
+.header-logout-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.header-auth-btn {
+    color: #2563eb;
+    font-weight: 500;
+}
+
+.header-auth-btn:hover {
+    color: #1e40af;
+}
+
+.header-account-btn {
+    color: #2563eb;
+}
+
+.header-account-btn:hover {
+    color: #1e40af;
+}
+
+.header-logout-btn {
+    color: #ef4444;
+}
+
+.header-logout-btn:hover {
+    color: #b91c1c;
+}
+
+/* Menu */
+.header-menu {
+    width: 100%;
+    background: #3b82f6;
+    color: white;
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    padding: 0.5rem 0;
+    font-weight: 500;
+}
+
+.header-menu-item {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.header-menu-item:hover {
+    text-decoration: underline;
+}
+
+/* Toggle button ẩn desktop */
+.header-menu-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    color: #2563eb;
+    cursor: pointer;
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 768px) {
+    .header-top {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .header-search {
+        width: 100%;
+        order: 3;
+    }
+
+    /* Nút hamburger hiện */
+    .header-menu-toggle {
+        display: block;
+    }
+
+    /* Menu ẩn mặc định trên mobile */
+    .header-menu {
+        display: none;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    /* Khi bật */
+    .header-menu.open {
+        display: flex;
+    }
+}

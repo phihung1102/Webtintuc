@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "../../stylesheets/admin/article.css";
 
 interface Article {
   id: number;
@@ -80,17 +81,26 @@ export default function AdminArticles() {
 
     const data = await res.json();
     setMessage(data.error || data.message);
-    setForm({ title: "", content: "", category_id: "", user_id: "", image: null });
+    setForm({
+      title: "",
+      content: "",
+      category_id: "",
+      user_id: "",
+      image: null,
+    });
     fetchArticles();
   };
 
   // Xóa bài viết
   const handleDelete = async (id: number) => {
     if (!window.confirm("Bạn có chắc muốn xóa?")) return;
-    const res = await fetch(`http://localhost:3000/articles/admin/articles/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(
+      `http://localhost:3000/articles/admin/articles/${id}`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
     const data = await res.json();
     setMessage(data.error || data.message);
     fetchArticles();
@@ -108,47 +118,52 @@ export default function AdminArticles() {
   };
 
   const handleApprove = async (id: number) => {
-    const res = await fetch(`http://localhost:3000/articles/admin/articles/${id}/approve`, {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(
+      `http://localhost:3000/articles/admin/articles/${id}/approve`,
+      {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
     const data = await res.json();
     setMessage(data.error || data.message);
     fetchArticles();
   };
 
   const handleReject = async (id: number) => {
-    const res = await fetch(`http://localhost:3000/articles/admin/articles/${id}/reject`, {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(
+      `http://localhost:3000/articles/admin/articles/${id}/reject`,
+      {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
     const data = await res.json();
     setMessage(data.error || data.message);
     fetchArticles();
   };
 
-
   return (
-    <div className="bg-white p-5 rounded-lg shadow-md w-full mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Quản lý Bài viết (Admin)</h1>
-      <p className="text-gray-500 mb-4">
+    <div className="admin-container">
+      <h1 className="admin-title">Quản lý Bài viết (Admin)</h1>
+      <p className="admin-subtitle">
         Bạn có thể thêm, xóa hoặc xem danh sách bài viết ở đây.
       </p>
 
       {/* Form thêm mới */}
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <form onSubmit={handleSubmit} className="admin-form">
         <div className="space-y-3">
           <input
             type="text"
             placeholder="Tiêu đề"
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
-            className="w-full border p-2 rounded"
+            className="admin-input"
           />
           <select
             value={form.category_id}
             onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-            className="w-full border p-2 rounded"
+            className="admin-select"
           >
             <option value="">-- Chọn thể loại --</option>
             {categories.map((c) => (
@@ -168,12 +183,12 @@ export default function AdminArticles() {
             placeholder="Nội dung"
             value={form.content}
             onChange={(e) => setForm({ ...form, content: e.target.value })}
-            className="flex-1 border p-2 rounded h-64"
+            className="admin-textarea"
           />
         </div>
 
         <div className="col-span-2">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded">Thêm mới</button>
+          <button className="admin-btn">Thêm mới</button>
         </div>
       </form>
 
@@ -181,26 +196,26 @@ export default function AdminArticles() {
       {loading ? (
         <p>Đang tải...</p>
       ) : (
-        <table className="w-full border">
+        <table className="admin-table">
           <thead>
-            <tr className="bg-gray-100">
-              <th className="border p-2">ID</th>
-              <th className="border p-2">Tiêu đề</th>
-              <th className="border p-2">Tác giả</th>
-              <th className="border p-2">Thể loại</th>
-              <th className="border p-2">Ảnh</th>
-              <th className="border p-2">Trạng thái</th>
-              <th className="border p-2">Hành động</th>
+            <tr>
+              <th>ID</th>
+              <th>Tiêu đề</th>
+              <th>Tác giả</th>
+              <th>Thể loại</th>
+              <th>Ảnh</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
             </tr>
           </thead>
           <tbody>
             {articles.map((a) => (
               <tr key={a.id}>
-                <td className="border p-2">{a.id}</td>
-                <td className="border p-2">{a.title}</td>
-                <td className="border p-2">{a.author}</td>
-                <td className="border p-2">{a.category}</td>
-                <td className="border p-2">
+                <td data-label="ID">{a.id}</td>
+                <td data-label="Tiêu đề">{a.title}</td>
+                <td data-label="Tác giả">{a.author}</td>
+                <td data-label="Thể loại">{a.category}</td>
+                <td data-label="Ảnh">
                   {a.image_url && (
                     <img
                       src={`http://localhost:3000/${a.image_url}`}
@@ -209,24 +224,30 @@ export default function AdminArticles() {
                     />
                   )}
                 </td>
-                <td className="border p-2">
-                  {a.status === "approved" && <span className="text-green-600">Đã duyệt</span>}
-                  {a.status === "pending" && <span className="text-yellow-600">Chờ duyệt</span>}
-                  {a.status === "rejected" && <span className="text-red-600">Từ chối</span>}
+                <td data-label="Trạng thái">
+                  {a.status === "approved" && (
+                    <span className="status-approved">Đã duyệt</span>
+                  )}
+                  {a.status === "pending" && (
+                    <span className="status-pending">Chờ duyệt</span>
+                  )}
+                  {a.status === "rejected" && (
+                    <span className="status-rejected">Từ chối</span>
+                  )}
                 </td>
-                <td className="border p-2">
+                <td data-label="Hành động">
                   <div className="flex flex-wrap gap-2">
                     {a.status === "pending" && (
                       <>
                         <button
                           onClick={() => handleApprove(a.id)}
-                          className="px-2 py-1 text-sm bg-green-600 text-white rounded"
+                          className="action-btn btn-approve"
                         >
                           Duyệt
                         </button>
                         <button
                           onClick={() => handleReject(a.id)}
-                          className="px-2 py-1 text-sm bg-yellow-600 text-white rounded"
+                          className="action-btn btn-reject"
                         >
                           Từ chối
                         </button>
@@ -234,13 +255,13 @@ export default function AdminArticles() {
                     )}
                     <button
                       onClick={() => handleDelete(a.id)}
-                      className="px-2 py-1 text-sm bg-red-600 text-white rounded"
+                      className="action-btn btn-delete"
                     >
                       Xóa
                     </button>
                     <button
                       onClick={() => handleView(a.slug)}
-                      className="px-2 py-1 text-sm bg-blue-500 text-white rounded"
+                      className="action-btn btn-view"
                     >
                       Xem
                     </button>
